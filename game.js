@@ -5,7 +5,6 @@
   // HUD & UI elements
   const hudScore = document.getElementById('hud-score');
   const hudSpeed = document.getElementById('hud-speed');
-  const hudTempo = document.getElementById('hud-tempo');
   const hudBest = document.getElementById('hud-best');
   const calloutEl = document.getElementById('callout');
 
@@ -34,7 +33,6 @@
 
   const finalScore = document.getElementById('final-score');
   const finalSpeed = document.getElementById('final-speed');
-  const finalTempo = document.getElementById('final-tempo');
   const finalNearMiss = document.getElementById('final-nearmiss');
 
   const audio = new window.RhythmAudioEngine();
@@ -414,7 +412,6 @@
 
     finalScore.textContent = finalScoreInt.toLocaleString();
     finalSpeed.textContent = `${Math.round(120 * speedMultiplier)} km/h`;
-    finalTempo.textContent = `${speedMultiplier.toFixed(2)}x`;
     finalNearMiss.textContent = String(nearMisses);
 
     gameoverTimer = setTimeout(() => {
@@ -485,8 +482,8 @@
 
     elapsed += dt;
 
-    // Continuously ramp car speed & song tempo gradually as the player drives
-    speedMultiplier = Math.min(2.1, 1.0 + elapsed * 0.0055);
+    // Continuously ramp car speed & song tempo gently as the player drives
+    speedMultiplier = Math.min(2.0, 1.0 + elapsed * 0.0025);
     currentScrollSpeed = baseScrollSpeed * speedMultiplier;
     audio.setTempoMultiplier(speedMultiplier);
 
@@ -551,8 +548,6 @@
     // Update HUD
     hudScore.textContent = Math.floor(score).toLocaleString();
     hudSpeed.textContent = `${Math.round(120 * speedMultiplier)} km/h`;
-    const bpm = audio.getCurrentBpm();
-    hudTempo.textContent = `${speedMultiplier.toFixed(2)}x · ${bpm} BPM`;
   }
 
   function drawSkyAndMoon() {
