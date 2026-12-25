@@ -44,7 +44,7 @@
   const LANE_WIDTH = 3.2;
   const ROAD_WIDTH = LANES * LANE_WIDTH;
   const DRAW_DISTANCE = 150;
-  const PLAYER_Z = 5.5;
+  let playerZ = 5.5;
   const CAMERA_HEIGHT = 4.2;
   let fov = 360;
   let isMobileViewport = false;
@@ -182,6 +182,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     horizonY = height * 0.38;
     fov = Math.min(360, Math.max(210, width * 0.52));
+    playerZ = isMobileViewport ? 3.5 : 5.5;
     cachedGradients = null;
   }
 
@@ -275,7 +276,7 @@
       particles.push({
         x: x + (Math.random() - 0.5) * 1.1,
         y: 0.15,
-        z: PLAYER_Z - 1.2,
+        z: playerZ - 1.2,
         vx: -dir * (2 + Math.random() * 4),
         vy: 1 + Math.random() * 2.5,
         vz: -8 - Math.random() * 6,
@@ -402,7 +403,7 @@
     shakeTime = 0.45;
     audio.playCrashSfx();
     audio.stop();
-    spawnCrashExplosion(playerX, PLAYER_Z);
+    spawnCrashExplosion(playerX, playerZ);
 
     const finalScoreInt = Math.floor(score);
     if (finalScoreInt > bestScore) {
@@ -524,7 +525,7 @@
       const car = traffic[i];
       car.z -= currentScrollSpeed * car.speedFactor * dt;
 
-      const dz = Math.abs(car.z - PLAYER_Z);
+      const dz = Math.abs(car.z - playerZ);
       const dx = Math.abs(car.x - playerX);
 
       // Collision check
@@ -534,7 +535,7 @@
       }
 
       // Near-miss bonus when passing closely in adjacent lane
-      if (!car.nearMissed && car.z < PLAYER_Z - 1.5 && dz < 4.5 && dx < 3.6) {
+      if (!car.nearMissed && car.z < playerZ - 1.5 && dz < 4.5 && dx < 3.6) {
         car.nearMissed = true;
         nearMisses += 1;
         score += 50;
@@ -893,17 +894,17 @@
     // Sort traffic in-place far-to-near for proper painter's order
     traffic.sort((a, b) => b.z - a.z);
     for (const car of traffic) {
-      if (car.z > PLAYER_Z) {
+      if (car.z > playerZ) {
         drawCar(car.x, car.z, car.palette, 0, false);
       }
     }
 
     // Draw player car
-    drawCar(playerX, PLAYER_Z, { body: '#00d4ff', accent: '#ffffff' }, playerTilt, true);
+    drawCar(playerX, playerZ, { body: '#00d4ff', accent: '#ffffff' }, playerTilt, true);
 
     // Draw any traffic that already passed player
     for (const car of traffic) {
-      if (car.z <= PLAYER_Z) {
+      if (car.z <= playerZ) {
         drawCar(car.x, car.z, car.palette, 0, false);
       }
     }
