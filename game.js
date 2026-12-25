@@ -44,7 +44,7 @@
   const LANE_WIDTH = 3.2;
   const ROAD_WIDTH = LANES * LANE_WIDTH;
   const DRAW_DISTANCE = 150;
-  const PLAYER_Z = 8;
+  const PLAYER_Z = 5.5;
   const CAMERA_HEIGHT = 4.2;
   let fov = 360;
   let isMobileViewport = false;
