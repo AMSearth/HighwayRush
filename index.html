@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' blob:; img-src 'self' data:;" />
+  <title>Neon Highway Rush — Rhythm Car Dodger</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas" aria-label="Neon Highway Rush 3D road"></canvas>
+
+    <!-- Top HUD -->
+    <header class="hud" id="hud">
+      <div class="hud-card">
+        <span class="hud-label">SCORE</span>
+        <span class="hud-value" id="hud-score">0</span>
+      </div>
+      <div class="hud-card hud-center">
+        <span class="hud-label">SPEED / TEMPO</span>
+        <div class="hud-speed-row">
+          <span class="hud-value" id="hud-speed">120 km/h</span>
+          <span class="hud-badge" id="hud-tempo">1.00x · 120 BPM</span>
+        </div>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">BEST</span>
+        <span class="hud-value" id="hud-best">0</span>
+      </div>
+      <div class="hud-actions">
+        <button type="button" id="btn-pause" class="icon-btn hidden" aria-label="Pause Game" title="Pause (P / Esc)">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+        </button>
+        <button type="button" id="btn-settings" class="icon-btn" aria-label="Settings" title="Music & Background Settings">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Combo / Near Miss Callout -->
+    <div id="callout" class="callout hidden" aria-live="polite"></div>
+
+    <!-- On-screen Left / Right Controls -->
+    <div class="controls" id="controls">
+      <button type="button" id="btn-left" class="ctrl-btn" aria-label="Steer Left">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>LEFT</span>
+      </button>
+      <button type="button" id="btn-right" class="ctrl-btn" aria-label="Steer Right">
+        <span>RIGHT</span>
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Start / Menu Overlay -->
+    <section class="overlay" id="start-overlay">
+      <div class="modal">
+        <div class="eyebrow">RHYTHM HIGHWAY DODGER</div>
+        <h1>NEON HIGHWAY RUSH</h1>
+        <p class="subtitle">
+          Dodge oncoming traffic as both your <strong>car speed</strong> and the <strong>song tempo</strong> continuously accelerate!
+        </p>
+
+        <button type="button" id="btn-start" class="primary-btn">START DRIVING</button>
+        <button type="button" id="btn-open-settings-menu" class="secondary-btn">SETTINGS</button>
+        <p class="hint">Controls: <strong>Left / Right buttons</strong> or <strong>← / →</strong> &amp; <strong>A / D</strong> · <strong>P / Esc</strong> to Pause</p>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section class="overlay hidden" id="pause-overlay">
+      <div class="modal">
+        <div class="eyebrow">PAUSED</div>
+        <h2>GAME PAUSED</h2>
+        <p class="subtitle">Take a breather or tweak your music &amp; highway theme.</p>
+        <button type="button" id="btn-resume" class="primary-btn">RESUME</button>
+        <button type="button" id="btn-pause-settings" class="secondary-btn">SETTINGS</button>
+        <button type="button" id="btn-pause-restart" class="secondary-btn">RESTART RUN</button>
+        <button type="button" id="btn-pause-menu" class="secondary-btn">MAIN MENU</button>
+      </div>
+    </section>
+
+    <!-- Settings Overlay -->
+    <section class="overlay hidden" id="settings-overlay">
+      <div class="modal">
+        <div class="eyebrow">CUSTOMIZE</div>
+        <h2>SETTINGS</h2>
+
+        <div class="settings-section">
+          <div class="settings-title">MUSIC TRACK</div>
+          <div class="track-picker">
+            <label class="track-option">
+              <input type="radio" name="track-mode" value="synth" checked />
+              <span>Built-in Synthwave Beat (Dynamic BPM)</span>
+            </label>
+            <label class="track-option">
+              <input type="radio" name="track-mode" value="custom" />
+              <span>Custom Song (MP3 / WAV / OGG)</span>
+            </label>
+            <div id="custom-file-wrap" class="custom-file-wrap hidden">
+              <input type="file" id="custom-audio-input" accept="audio/*" />
+              <span id="custom-file-name" class="file-name">No file selected (falls back to Synthwave)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-title">HIGHWAY BACKGROUND</div>
+          <div class="theme-grid" id="theme-grid">
+            <button type="button" class="theme-chip active" data-theme="midnight">
+              <span class="swatch swatch-midnight"></span>
+              <span>Midnight Neon</span>
+            </button>
+            <button type="button" class="theme-chip" data-theme="sunset">
+              <span class="swatch swatch-sunset"></span>
+              <span>Cyber Sunset</span>
+            </button>
+            <button type="button" class="theme-chip" data-theme="aurora">
+              <span class="swatch swatch-aurora"></span>
+              <span>Emerald Aurora</span>
+            </button>
+            <button type="button" class="theme-chip" data-theme="eclipse">
+              <span class="swatch swatch-eclipse"></span>
+              <span>Solar Eclipse</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" id="btn-settings-close" class="primary-btn">DONE</button>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section class="overlay hidden" id="gameover-overlay">
+      <div class="modal">
+        <div class="eyebrow danger">CRASHED!</div>
+        <h2>RUN COMPLETE</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">SCORE</span>
+            <span class="stat-val" id="final-score">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">TOP SPEED</span>
+            <span class="stat-val" id="final-speed">0 km/h</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">PEAK TEMPO</span>
+            <span class="stat-val" id="final-tempo">1.00x</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">NEAR MISSES</span>
+            <span class="stat-val" id="final-nearmiss">0</span>
+          </div>
+        </div>
+        <button type="button" id="btn-restart" class="primary-btn">DRIVE AGAIN</button>
+        <button type="button" id="btn-menu" class="secondary-btn">CHANGE TRACK</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
