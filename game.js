@@ -496,7 +496,7 @@
     roadOffset = (roadOffset + currentScrollSpeed * dt) % 12;
     buildingDist += currentScrollSpeed * dt;
     distance += currentScrollSpeed * dt;
-    score += currentScrollSpeed * dt * 0.6;
+    score += dt;
 
     // Smooth lateral steering toward targetLane
     const targetX = laneToWorldX(targetLane);
@@ -525,14 +525,14 @@
       const dz = Math.abs(car.z - playerZ);
       const dx = Math.abs(car.x - playerX);
 
-      // Collision check
-      if (dz < 2.6 && dx < 1.35) {
+      // Tight collision check matching visual car size for inch dodges
+      if (dz < 1.15 && dx < 1.05) {
         triggerGameOver();
         return;
       }
 
       // Near-miss bonus when passing closely in adjacent lane
-      if (!car.nearMissed && car.z < playerZ - 1.5 && dz < 4.5 && dx < 3.6) {
+      if (!car.nearMissed && car.z < playerZ - 1.2 && dz < 3.0 && dx < 3.4) {
         car.nearMissed = true;
         nearMisses += 1;
         score += 50;
