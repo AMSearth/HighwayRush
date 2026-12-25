@@ -976,6 +976,38 @@
   btnRight.addEventListener('pointerup', () => btnRight.classList.remove('pressed'));
   btnRight.addEventListener('pointerleave', () => btnRight.classList.remove('pressed'));
 
+  // One-handed swipe left / right control on the canvas
+  let swipeStartX = 0;
+  let swipeStartY = 0;
+  let swipeActive = false;
+  let swipeHandled = false;
+  const SWIPE_THRESHOLD = 28;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
+    swipeStartX = e.clientX;
+    swipeStartY = e.clientY;
+    swipeActive = true;
+    swipeHandled = false;
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!swipeActive || swipeHandled || state !== 'playing') return;
+    const dx = e.clientX - swipeStartX;
+    const dy = e.clientY - swipeStartY;
+    if (Math.abs(dx) >= SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
+      steer(dx > 0 ? 1 : -1);
+      swipeHandled = true;
+    }
+  });
+
+  const endSwipe = () => {
+    swipeActive = false;
+    swipeHandled = false;
+  };
+  canvas.addEventListener('pointerup', endSwipe);
+  canvas.addEventListener('pointercancel', endSwipe);
+
   btnStart.addEventListener('click', startGame);
   btnRestart.addEventListener('click', startGame);
   btnMenu.addEventListener('click', goToMenu);

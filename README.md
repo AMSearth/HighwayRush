@@ -15,7 +15,7 @@ A 3D perspective rhythm highway car-dodging game where both your **car speed** a
   - Traffic waves scale their spacing with your speed while always leaving at least one open lane to dodge into.
   - Earn **+50 CLOSE CALL** bonuses for passing oncoming cars at close range.
 - **Controls & Pause/Settings:**
-  - On-screen **LEFT / RIGHT** buttons or keyboard **`←` / `→`** and **`A` / `D`**.
+  - On-screen **LEFT / RIGHT** buttons, **one-handed swipe left/right** on mobile, or keyboard **`←` / `→`** and **`A` / `D`**.
   - **Pause** button (`P` or `Esc`) and dedicated **Settings** modal for switching music tracks and highway themes.
   - Local high-score persistence (`localStorage`).
 
