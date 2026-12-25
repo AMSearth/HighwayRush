@@ -20,6 +20,7 @@
 html, body {
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background: var(--bg-dark);
   color: var(--text);
@@ -55,16 +56,15 @@ html, body {
 }
 
 .hud-card {
-  background: var(--panel-bg);
+  background: rgba(10, 14, 30, 0.88);
   border: 1px solid var(--border-glow);
-  backdrop-filter: blur(8px);
   border-radius: 12px;
-  padding: 8px 16px;
+  padding: 8px 14px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-width: 100px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  min-width: 84px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
 }
 
 .hud-center {
@@ -114,18 +114,17 @@ html, body {
 }
 
 .icon-btn {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 12px;
   border: 1px solid var(--border-glow);
-  background: var(--panel-bg);
+  background: rgba(10, 14, 30, 0.88);
   color: var(--text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
   transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
@@ -166,13 +165,13 @@ html, body {
 /* Left / Right Controls */
 .controls {
   position: absolute;
-  bottom: 22px;
+  bottom: max(18px, env(safe-area-inset-bottom, 18px));
   left: 50%;
   transform: translateX(-50%);
   width: min(94vw, 680px);
   display: flex;
   justify-content: space-between;
-  gap: 18px;
+  gap: 14px;
   z-index: 15;
   pointer-events: none;
 }
@@ -188,14 +187,13 @@ html, body {
   padding: 0 22px;
   border-radius: 16px;
   border: 2px solid rgba(0, 240, 255, 0.5);
-  background: rgba(10, 14, 32, 0.78);
+  background: rgba(10, 14, 32, 0.88);
   color: var(--text);
   font-size: 1rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   cursor: pointer;
-  backdrop-filter: blur(8px);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.2), inset 0 0 12px rgba(0, 240, 255, 0.08);
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.2), inset 0 0 10px rgba(0, 240, 255, 0.08);
   transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
   touch-action: manipulation;
 }
@@ -232,10 +230,12 @@ html, body {
 
 .modal {
   width: min(92vw, 460px);
+  max-height: 88dvh;
+  overflow-y: auto;
   background: linear-gradient(160deg, rgba(16, 20, 44, 0.96), rgba(9, 11, 24, 0.98));
   border: 1px solid rgba(0, 240, 255, 0.4);
   border-radius: 20px;
-  padding: 28px 26px;
+  padding: 24px 22px;
   text-align: center;
   box-shadow: 0 0 48px rgba(0, 240, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.6);
 }
@@ -468,14 +468,56 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 560px) {
-  .ctrl-btn {
-    min-width: 120px;
-    height: 58px;
-    padding: 0 14px;
-    font-size: 0.9rem;
+@media (max-width: 600px) {
+  .hud {
+    top: max(10px, env(safe-area-inset-top, 10px));
+    width: 95vw;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .hud-card {
+    padding: 6px 10px;
+    min-width: 0;
+    flex: 1 1 0;
+  }
+  .hud-center {
+    order: 3;
+    flex: 1 1 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 6px 12px;
+  }
+  .hud-actions {
+    order: 2;
+    gap: 6px;
+  }
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+  }
+  .hud-label {
+    font-size: 0.6rem;
   }
   .hud-value {
-    font-size: 1.05rem;
+    font-size: 0.98rem;
+  }
+  .hud-badge {
+    font-size: 0.74rem;
+    padding: 2px 7px;
+  }
+  .callout {
+    top: 112px;
+    font-size: 1rem;
+  }
+  .ctrl-btn {
+    flex: 1;
+    min-width: 0;
+    max-width: 46vw;
+    height: 58px;
+    padding: 0 12px;
+    font-size: 0.9rem;
+  }
+  .theme-grid {
+    grid-template-columns: 1fr;
   }
 }

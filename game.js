@@ -46,7 +46,8 @@
   const DRAW_DISTANCE = 150;
   const PLAYER_Z = 8;
   const CAMERA_HEIGHT = 4.2;
-  const FOV = 360;
+  let fov = 360;
+  let isMobileViewport = false;
 
   let width = 0;
   let height = 0;
@@ -171,13 +172,16 @@
   ];
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    isMobileViewport = window.innerWidth < 640 || window.matchMedia('(pointer: coarse)').matches;
+    const maxDpr = isMobileViewport ? 1.25 : 2;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     width = window.innerWidth;
     height = window.innerHeight;
     canvas.width = width * dpr;
     canvas.height = height * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     horizonY = height * 0.38;
+    fov = Math.min(360, Math.max(210, width * 0.52));
     cachedGradients = null;
   }
 
@@ -247,7 +251,7 @@
 
   function project(x, y, z) {
     const safeZ = Math.max(0.5, z);
-    const scale = FOV / safeZ;
+    const scale = fov / safeZ;
     return {
       x: width * 0.5 + x * scale,
       y: horizonY + (CAMERA_HEIGHT - y) * scale,
@@ -668,7 +672,7 @@
         ctx.stroke();
 
         // Lit window rows on front face
-        const rows = 5;
+        const rows = isMobileViewport ? 4 : 5;
         const cols = 2;
         ctx.fillStyle = preset.accent;
         ctx.globalAlpha = depthFade * 0.35;
@@ -682,30 +686,32 @@
           }
         }
 
-        // Lit 3D perspective windows on the visible inner side wall facing the highway
-        const sideCols = 3;
-        const zStep = (BUILDING_DEPTH - 1.6) / sideCols;
-        const winH = (preset.h * 0.72) / (rows + 1.2) * 0.55;
-        ctx.globalAlpha = depthFade * 0.28;
-        for (let sc = 0; sc < sideCols; sc++) {
-          const wz1 = zFront + 1.0 + sc * zStep;
-          const wz2 = wz1 + zStep * 0.58;
-          if (wz2 <= 0.8) continue;
-          const cz1 = Math.max(0.8, wz1);
-          for (let r = 1; r <= rows; r++) {
-            const wyBot = preset.h * (0.12 + (r - 0.5) * (0.76 / rows));
-            const wyTop = wyBot + winH;
-            const p1 = project(innerX, wyBot, cz1);
-            const p2 = project(innerX, wyTop, cz1);
-            const p3 = project(innerX, wyTop, wz2);
-            const p4 = project(innerX, wyBot, wz2);
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.lineTo(p3.x, p3.y);
-            ctx.lineTo(p4.x, p4.y);
-            ctx.closePath();
-            ctx.fill();
+        // Lit 3D perspective windows on the visible inner side wall (skip far distant ones on mobile)
+        if (!isMobileViewport || zClampedFront < DRAW_DISTANCE * 0.65) {
+          const sideCols = isMobileViewport ? 2 : 3;
+          const zStep = (BUILDING_DEPTH - 1.6) / sideCols;
+          const winH = (preset.h * 0.72) / (rows + 1.2) * 0.55;
+          ctx.globalAlpha = depthFade * 0.28;
+          for (let sc = 0; sc < sideCols; sc++) {
+            const wz1 = zFront + 1.0 + sc * zStep;
+            const wz2 = wz1 + zStep * 0.58;
+            if (wz2 <= 0.8) continue;
+            const cz1 = Math.max(0.8, wz1);
+            for (let r = 1; r <= rows; r++) {
+              const wyBot = preset.h * (0.12 + (r - 0.5) * (0.76 / rows));
+              const wyTop = wyBot + winH;
+              const p1 = project(innerX, wyBot, cz1);
+              const p2 = project(innerX, wyTop, cz1);
+              const p3 = project(innerX, wyTop, wz2);
+              const p4 = project(innerX, wyBot, wz2);
+              ctx.beginPath();
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.lineTo(p3.x, p3.y);
+              ctx.lineTo(p4.x, p4.y);
+              ctx.closePath();
+              ctx.fill();
+            }
           }
         }
         ctx.restore();
@@ -824,10 +830,12 @@
     ctx.translate(cx, cy);
     ctx.rotate(tilt);
 
-    // Underglow (only use expensive shadowBlur for player car)
+    // Fast neon underglow ellipse (avoids expensive shadowBlur on mobile GPUs)
     if (isPlayer) {
-      ctx.shadowBlur = 18 + beatPulse * 12;
-      ctx.shadowColor = '#00f0ff';
+      ctx.fillStyle = `rgba(0, 240, 255, ${0.22 + beatPulse * 0.16})`;
+      ctx.beginPath();
+      ctx.ellipse(0, h * 0.42, w * 0.65, h * 0.22, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Shadow on asphalt
